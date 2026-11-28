@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build the "dotfiles" Nix profile from nix/flake.nix.
 # Packages removed from the flake disappear from PATH on the next build.
-# Triggered by the `nix-profile` task in mise.toml, which only runs it when the
+# Triggered by the `nix-profile` task in dotfiles.toml, which only runs it when the
 # flake or its lock changed.
 
 if [[ ! -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]]; then

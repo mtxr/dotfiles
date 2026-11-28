@@ -85,7 +85,7 @@ main() {
   # Remove what `mise dot apply` deployed (links and rendered files)
   if command -v mise >/dev/null 2>&1 && [ -d "$DOTFILES_DIR" ]; then
     warn "Removing dotfiles deployed by mise..."
-    mise -C "$DOTFILES_DIR" dot unapply -y || warn "mise dot unapply failed, remove the files by hand"
+    mise dot unapply -y || warn "mise dot unapply failed, remove the files by hand"
   else
     warn "mise or $DOTFILES_DIR not found, nothing to unapply"
   fi

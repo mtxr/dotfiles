@@ -116,5 +116,5 @@ fi
 
 # dotfiles helpers (mise)
 alias cze="{{ vars.editor }} \"$DOTFILES_DIR\""
-alias cza="mise -C \"$DOTFILES_DIR\" dot apply"
-alias czu="git -C \"$DOTFILES_DIR\" pull --ff-only && mise -C \"$DOTFILES_DIR\" dot apply"
+alias cza="mise dot apply"
+alias czu="git -C \"$DOTFILES_DIR\" pull --ff-only && mise dot apply"
