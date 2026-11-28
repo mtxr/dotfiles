@@ -16,7 +16,6 @@ alias grep='grep --color=always'
 alias yolo=fuck
 alias zshconfig='vim ~/.zshrc'
 alias chownme='chown -R $(id -u):$(id -g)'
-alias cz=chezmoi
 
 # Mirror a website
 alias mirrorsite='wget -m -k -K -E -e robots=off'
@@ -61,7 +60,7 @@ if command -v docker &> /dev/null; then
   alias di="docker images"
 
   # Get container IP
-  alias dip="docker inspect --format '{{`{{ .NetworkSettings.IPAddress }}`}}'"
+  alias dip="docker inspect --format '{% raw %}{{ .NetworkSettings.IPAddress }}{% endraw %}'"
 
   # Run deamonized container, e.g., $dkd base /bin/echo hello
   alias dkd="docker run -d -P"
@@ -72,7 +71,7 @@ if command -v docker &> /dev/null; then
   # Execute interactive container, e.g., $dex base /bin/bash
   alias dex="docker exec -i -t"
 
-  alias dls='docker ps --format "table  {{`{{.Names}}`}}\t{{`{{.Status}}`}}\t{{`{{.Ports}}`}}"'
+  alias dls='docker ps --format "table  {% raw %}{{.Names}}{% endraw %}\t{% raw %}{{.Status}}{% endraw %}\t{% raw %}{{.Ports}}{% endraw %}"'
 fi
 
 alias wrl='source $HOME/.zshrc'
@@ -83,7 +82,7 @@ alias hosts="cat /etc/hosts"
 alias ehosts="sudo vi /etc/hosts"
 alias h="fc -li"
 
-{{- if .install.node }}
+{%- if vars.install_node %}
 # yarn
 alias y="yarn"
 alias yr="yarn run"
@@ -93,7 +92,7 @@ alias yi="yarn install"
 alias yii="yarn install --immutable"
 alias yc="yarn cache clean"
 alias nocolor='sed -r "s/\x1B\[([0-9]{1,3}(;[0-9]{1,2})?)?[mGK]//g"'
-{{- end }}
+{%- endif %}
 
 if type xcp &> /dev/null ; then
   alias cp=xcp
@@ -115,8 +114,7 @@ if command -v flow &> /dev/null; then
   }
 fi
 
-# open editor on chezmoi dir
-alias cze="{{ .preferences.editor }} \"$(chezmoi source-path)\""
-alias czu="chezmoi update"
-alias cza="chezmoi apply"
-alias czp="chezmoi -S ~/.local/share/chezmoi-private --persistent-state ~/.config/chezmoi/chezmoistate-private.boltdb"
+# dotfiles helpers (mise)
+alias cze="{{ vars.editor }} \"$DOTFILES_DIR\""
+alias cza="mise -C \"$DOTFILES_DIR\" dot apply"
+alias czu="git -C \"$DOTFILES_DIR\" pull --ff-only && mise -C \"$DOTFILES_DIR\" dot apply"

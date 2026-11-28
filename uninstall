@@ -17,6 +17,7 @@ fi
 
 # Default values
 DRY_RUN=0
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
 # Parse arguments
 while [ $# -gt 0 ]; do
@@ -60,14 +61,13 @@ error() {
 
 # Main script
 main() {
-  printf "%sWARNING: This will remove all dotfiles managed by chezmoi%s\n" "$RED" "$NC"
+  printf "%sWARNING: This will remove all dotfiles managed by mise%s\n" "$RED" "$NC"
 
   if [ "$DRY_RUN" -eq 1 ]; then
     warn "DRY RUN MODE - No changes will be made"
     echo "Would remove the following:"
-    echo "- ~/.local/share/chezmoi/"
-    echo "- ~/.local/bin/chezmoi"
-    echo "- All dotfiles managed by chezmoi"
+    echo "- $DOTFILES_DIR/"
+    echo "- All dotfiles deployed by mise (mise dot unapply)"
     exit 0
   fi
 
@@ -82,23 +82,18 @@ main() {
       ;;
   esac
 
-  # Remove dotfiles managed by chezmoi
-  if command -v chezmoi >/dev/null 2>&1; then
-    warn "Removing dotfiles managed by chezmoi..."
-    if ! chezmoi purge; then
-      warn "Failed to run 'chezmoi purge', trying manual removal..."
-    fi
+  # Remove what `mise dot apply` deployed (links and rendered files)
+  if command -v mise >/dev/null 2>&1 && [ -d "$DOTFILES_DIR" ]; then
+    warn "Removing dotfiles deployed by mise..."
+    mise -C "$DOTFILES_DIR" dot unapply -y || warn "mise dot unapply failed, remove the files by hand"
   else
-    warn "chezmoi command not found, attempting manual removal..."
+    warn "mise or $DOTFILES_DIR not found, nothing to unapply"
   fi
 
-  # Clean up known directories
-  for dir in "$HOME/.local/share/chezmoi" "$HOME/.local/bin/chezmoi"; do
-    if [ -e "$dir" ] || [ -L "$dir" ]; then
-      warn "Removing $dir"
-      rm -rf "$dir"
-    fi
-  done
+  if [ -d "$DOTFILES_DIR" ]; then
+    warn "Removing $DOTFILES_DIR"
+    rm -rf "$DOTFILES_DIR"
+  fi
 
   info "Dotfiles have been removed."
   warn "Note: Some dotfiles might still remain in your home directory."

@@ -5,12 +5,12 @@ export PATH="/sbin:$PATH"
 
 bindkey -e
 
-{{- if eq .chezmoi.os "linux" }}
+{%- if os() == "linux" %}
 if [ -d /usr/local/cuda ]; then
   export PATH="/usr/local/cuda/bin:$PATH"
   export LD_LIBRARY_PATH="/usr/local/cuda/lib64:$LD_LIBRARY_PATH"
 fi
-{{- end }}
+{%- endif %}
 
 # Nix profiles built by chezmoi (dotfiles, private, ...); mise (activated below)
 # still wins over them. The dotfiles profile also provides mise itself and antidote.
@@ -25,35 +25,35 @@ unset _nix_profile
 # Activate after Nix so mise's tools take precedence.
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 (( $+commands[direnv] )) && eval "$(direnv hook zsh)"
-{{- if .install.golang }}
+{%- if vars.install_golang %}
 export PATH="$GOPATH/bin:$PATH"
-{{- end }}
-{{- if .install.ruby }}
+{%- endif %}
+{%- if vars.install_ruby %}
 export PATH=$GEM_HOME/bin:$PATH
-{{- end }}
+{%- endif %}
 
-{{- if .install.node }}
+{%- if vars.install_node %}
 # pnpm global packages live under PNPM_HOME (not managed by mise).
 # Required for `pnpm add -g` / topgrade's `pnpm update -g`.
 # Do not run `pnpm setup` — it appends to ~/.zshrc and fights chezmoi.
-{{ if eq .chezmoi.os "darwin" -}}
+{% if os() == "macos" -%}
 export PNPM_HOME="$HOME/Library/pnpm"
-{{ else -}}
+{% else -%}
 export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
-{{ end -}}
+{% endif -%}
 # Append (do not prepend) so mise's pnpm stays ahead of any global @pnpm/exe.
 case ":$PATH:" in
   *":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PATH:$PNPM_HOME/bin" ;;
 esac
-{{- end }}
+{%- endif %}
 
-{{- if eq .chezmoi.os "linux" }}
+{%- if os() == "linux" %}
 export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig:/usr/lib/pkgconfig:$PKG_CONFIG_PATH"
-{{- end }}
-{{- if .install.android }}
+{%- endif %}
+{%- if vars.install_android %}
 export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/tools:$ANDROID_HOME/tools/bin:$ANDROID_HOME/platform-tools:$PATH
-{{- end }}
+{%- endif %}
 
 typeset -U path
 

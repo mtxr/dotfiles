@@ -1,0 +1,23 @@
+# Copy to mise.local.toml (gitignored) and edit. These are the answers
+# chezmoi used to ask for at `chezmoi init`.
+
+[vars]
+name = "Your Name"
+email = "you@users.noreply.github.com"
+editor = "zed"            # code | cursor | surf | zed
+merge_editor = "surf"     # use the same as `editor` unless it is zed
+node_options = ""
+dotfiles_dir = "$HOME/.dotfiles"   # where this repo is cloned (used by the cz* aliases)
+
+install_android = false
+install_node = false
+install_rust = false
+install_zig = false
+install_ruby = false
+install_golang = false
+install_reactnative = false
+
+# Linux extras the old install script derived from the flags above:
+# [bootstrap.packages]
+# gcc = { os = "linux" }          # when install_ruby
+# base-devel = { os = "linux" }   # Arch (pacman) only

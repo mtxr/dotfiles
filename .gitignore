@@ -2,3 +2,6 @@
 
 .claude/
 TODOS.md
+
+# per-machine mise answers (see mise.local.toml.example)
+mise.local.toml

@@ -8,32 +8,32 @@
 # so mise downloads release binaries instead of building with cargo.
 disable_backends = ["asdf", "vfox", "aqua"]
 experimental = true
-{{- $idiomatic := list "python" }}
-{{- if .install.node }}{{ $idiomatic = concat $idiomatic (list "node" "yarn") }}{{ end }}
-{{- if .install.rust }}{{ $idiomatic = concat $idiomatic (list "rust") }}{{ end }}
-{{- if or .install.ruby .install.reactnative }}{{ $idiomatic = concat $idiomatic (list "ruby") }}{{ end }}
-idiomatic_version_file_enable_tools = {{ $idiomatic | toJson }}
+{%- set_global idiomatic = ["python"] %}
+{%- if vars.install_node %}{% set_global idiomatic = [...idiomatic, "node", "yarn"] %}{% endif %}
+{%- if vars.install_rust %}{% set_global idiomatic = [...idiomatic, "rust"] %}{% endif %}
+{%- if vars.install_ruby or vars.install_reactnative %}{% set_global idiomatic = [...idiomatic, "ruby"] %}{% endif %}
+idiomatic_version_file_enable_tools = {{ idiomatic | json_encode() | safe }}
 
 [tools]
 python = "latest"
 "github:astral-sh/uv" = "latest"
 # jq replacement used by ~/.local/bin/jq and gitconfig; not in nixpkgs.
 "github:6/qj" = "latest"
-{{- if .install.node }}
+{%- if vars.install_node %}
 node = "latest"
 bun = "latest"
 "github:pnpm/pnpm" = "latest"
 yarn = "latest"
-{{- end }}
-{{- if .install.rust }}
+{%- endif %}
+{%- if vars.install_rust %}
 rust = "latest"
-{{- end }}
-{{- if .install.zig }}
+{%- endif %}
+{%- if vars.install_zig %}
 zig = "latest"
-{{- end }}
-{{- if .install.golang }}
+{%- endif %}
+{%- if vars.install_golang %}
 go = "latest"
-{{- end }}
-{{- if or .install.ruby .install.reactnative }}
+{%- endif %}
+{%- if vars.install_ruby or vars.install_reactnative %}
 ruby = "latest"
-{{- end }}
+{%- endif %}

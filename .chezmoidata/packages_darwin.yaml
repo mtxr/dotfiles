@@ -1,7 +1,0 @@
-# macOS-only packages. Merged with packages_base by the install script when
-# .chezmoi.os == "darwin". All keys kept present (even empty) because the config
-# sets template option missingkey=error.
-packages:
-  darwin:
-    # coreutils and xcodegen come from mise (dot_config/mise/modify_config.toml).
-    system: []

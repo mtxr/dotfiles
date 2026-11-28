@@ -22,12 +22,10 @@ TUI="$(pick_tui)"
 # intact); other editors get no extra flags.
 run_tui() { if [ "$TUI" = flow ]; then exec flow --dark "$@"; fi; exec "$TUI" "$@"; }
 
-{{- $ed := .preferences.editor -}}
-{{- $me := .preferences.mergeEditor -}}
-{{- $edFlags := "-r --wait" -}}{{- if or (eq $ed "zed") (eq $ed "surf") -}}{{- $edFlags = "--wait" -}}{{- end -}}
-{{- $meFlags := "-r --wait" -}}{{- if or (eq $me "zed") (eq $me "surf") -}}{{- $meFlags = "--wait" -}}{{- end }}
-GUI_EDIT=( {{ $ed }} {{ $edFlags }} )   # edit / diff
-GUI_MERGE=( {{ $me }} {{ $meFlags }} )  # 3-way merge
+{%- set_global ed_flags = "-r --wait" %}{% if vars.editor == "zed" or vars.editor == "surf" %}{% set_global ed_flags = "--wait" %}{% endif %}
+{%- set merge_editor = vars.merge_editor %}{% set_global me_flags = "-r --wait" %}{% if merge_editor == "zed" or merge_editor == "surf" %}{% set_global me_flags = "--wait" %}{% endif %}
+GUI_EDIT=( {{ vars.editor }} {{ ed_flags }} )   # edit / diff
+GUI_MERGE=( {{ merge_editor }} {{ me_flags }} )  # 3-way merge
 
 mode=edit
 case "${1:-}" in

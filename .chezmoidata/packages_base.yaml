@@ -1,6 +1,0 @@
-packages:
-  base:
-    system:
-      - zsh
-      - git
-      - curl
