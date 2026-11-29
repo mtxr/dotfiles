@@ -1,6 +1,6 @@
-# Managed by chezmoi: this file is the whole public mise config, so removing a
-# tool here uninstalls it on the next `chezmoi apply` (the install script prunes).
-# mise only holds runtimes picked in the chezmoi prompts plus what nixpkgs lacks;
+# Rendered by `mise dot apply`: this file is the whole public mise config, so
+# removing a tool here uninstalls it on the next `mise bootstrap` (mise prune).
+# mise only holds runtimes enabled in config.local.toml plus what nixpkgs lacks;
 # CLIs live in nix/flake.nix. Private tools: ~/.config/mise/conf.d/private.toml.
 
 [settings]

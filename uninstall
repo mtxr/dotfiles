@@ -84,6 +84,9 @@ main() {
 
   # Remove what `mise dot apply` deployed (links and rendered files)
   if command -v mise >/dev/null 2>&1 && [ -d "$DOTFILES_DIR" ]; then
+    warn "Removing the history watcher service..."
+    mise bootstrap services remove mise-history || warn "Could not remove the mise-history service"
+
     warn "Removing dotfiles deployed by mise..."
     mise dot unapply -y || warn "mise dot unapply failed, remove the files by hand"
   else

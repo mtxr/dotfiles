@@ -1,4 +1,4 @@
-# EDITOR/VISUAL are set in dot_zshenv.tmpl (smart-editor: display-aware).
+# EDITOR/VISUAL are set in ~/.zshenv (smart-editor: display-aware).
 
 zstyle ':completion:*' menu select
 # zstyle ':completion:*' menu select=0 yes search

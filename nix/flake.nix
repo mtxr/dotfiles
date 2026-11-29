@@ -16,7 +16,7 @@
     in
     {
       # One buildEnv per profile: whatever is listed here is on PATH,
-      # whatever is removed is gone after the next `chezmoi apply`.
+      # whatever is removed is gone after the next `mise dot apply`.
       packages = forAllSystems (
         system:
         let
@@ -52,7 +52,7 @@
               starship
               topgrade
             ]
-            # dircolors for dot_zshrc (uutils-prefixed, so macOS's own tools stay).
+            # dircolors for ~/.zshrc (uutils-prefixed, so macOS's own tools stay).
             ++ lib.optionals stdenv.hostPlatform.isDarwin [ uutils-coreutils ];
           };
         }

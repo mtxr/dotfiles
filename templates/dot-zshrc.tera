@@ -12,7 +12,7 @@ if [ -d /usr/local/cuda ]; then
 fi
 {%- endif %}
 
-# Nix profiles built by chezmoi (dotfiles, private, ...); mise (activated below)
+# Nix profiles built by the dotfiles repos (dotfiles, private, ...); mise (activated below)
 # still wins over them. The dotfiles profile also provides mise itself and antidote.
 # The glob skips the generation links (<name>-<n>-link).
 for _nix_profile in ${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/*~*-<->-link(N); do
@@ -35,7 +35,7 @@ export PATH=$GEM_HOME/bin:$PATH
 {%- if vars.install_node %}
 # pnpm global packages live under PNPM_HOME (not managed by mise).
 # Required for `pnpm add -g` / topgrade's `pnpm update -g`.
-# Do not run `pnpm setup` — it appends to ~/.zshrc and fights chezmoi.
+# Do not run `pnpm setup` — it appends to ~/.zshrc, which `mise dot apply` overwrites.
 {% if os() == "macos" -%}
 export PNPM_HOME="$HOME/Library/pnpm"
 {% else -%}

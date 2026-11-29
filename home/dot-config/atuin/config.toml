@@ -8,3 +8,11 @@ records = false
 [daemon]
 enabled = true
 autostart = true
+
+[ai]
+enabled = true
+
+[threads]
+capture = true
+filter_mode = "global"
+mouse = true

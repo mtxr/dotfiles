@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TODO REVIEW THIS (carried over from the chezmoi install script).
+# TODO: review this. Run with `mise run reactnative`.
 set -e
 echo "🔄 Installing React Native Ruby gems (ffi, cocoapods)..."
 mise exec ruby -- sudo gem install ffi

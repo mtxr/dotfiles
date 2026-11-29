@@ -21,15 +21,15 @@ disable = [
   "nix",
 ]
 
-# topgrade auto-detects: mise, uv, chezmoi, github_cli_extensions, bun, pnpm,
+# topgrade auto-detects: mise, uv, github_cli_extensions, bun, pnpm,
 # yarn, rustup/cargo, etc.
 
 [mise]
 # bump = false
 
 [commands]
-# Bump nixpkgs in nix/flake.nix; chezmoi apply rebuilds the profile because the
-# lock hash changed. Commit nix/flake.lock afterwards. Other sources (e.g.
-# chezmoi-private) add their own commands via ~/.config/topgrade.d/*.toml.
-"Nix profile (dotfiles)" = "nix flake update --flake $HOME/.local/share/chezmoi/nix && chezmoi apply"
+# Bump nixpkgs in nix/flake.lock; the nix-profile task rebuilds the profile when
+# the lock changed. Commit nix/flake.lock afterwards. Other sources (e.g. a
+# private dotfiles repo) add their own commands via ~/.config/topgrade.d/*.toml.
+"Nix profile (dotfiles)" = "nix flake update --flake $HOME/.dotfiles/nix && mise run nix-profile"
 "Nix (self-upgrade)" = "sudo determinate-nixd upgrade"

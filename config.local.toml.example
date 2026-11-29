@@ -1,5 +1,5 @@
 # ./install.sh copies this to ~/.config/mise/config.local.toml. Edit that copy.
-# These are the answers chezmoi used to ask for at `chezmoi init`.
+# Per-machine values used by the templates. Not tracked by git.
 
 [vars]
 name = "Your Name"
@@ -16,7 +16,7 @@ install_ruby = false
 install_golang = false
 install_reactnative = false
 
-# Linux extras the old install script derived from the flags above:
+# Linux extras, depending on the flags above:
 # [bootstrap.packages]
 # gcc = { os = "linux" }          # when install_ruby
 # base-devel = { os = "linux" }   # Arch (pacman) only

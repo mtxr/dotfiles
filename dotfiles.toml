@@ -1,4 +1,4 @@
-# Public dotfiles, managed by mise instead of chezmoi.
+# Public dotfiles, managed by mise.
 #   mise bootstrap                   full setup (nix, dotfiles, tools)
 #   mise dot apply                   dotfiles only (also runs the post-dotfiles hook)
 #   mise dot diff | mise dot status  what would change / drift
@@ -7,17 +7,14 @@
 # ~/.config/mise/conf.d/, so the commands above work from any directory.
 # That is why every path is spelled ~/.dotfiles/... (relative paths would resolve
 # from conf.d). The repo must be cloned at ~/.dotfiles.
-# Per-machine answers (the old chezmoi prompts) live outside the repo, in
-# ~/.config/mise/config.local.toml. See config.local.toml.example.
+# Per-machine values live outside the repo, in ~/.config/mise/config.local.toml.
+# See config.local.toml.example.
 
 # ---- dotfiles --------------------------------------------------------------
 [dotfiles]
-# Keeps this file active globally.
+# Keeps this file and history.toml (file history + watcher) active globally.
 "~/.config/mise/conf.d/00-dotfiles.toml" = { source = "~/.dotfiles/dotfiles.toml", mode = "symlink" }
-
-# Static files: one symlink per file, so editing ~/.foo edits this repo.
-# `dot-foo` deploys as `.foo`; executables keep their git mode (+x).
-"~" = { source = "~/.dotfiles/home", mode = "symlink-each", dot_prefix = true }
+"~/.config/mise/conf.d/01-history.toml"  = { source = "~/.dotfiles/history.toml", mode = "symlink" }
 
 # Rendered with Tera. Values come from [vars] in config.local.toml;
 # `{% raw %}` is needed for a literal `{{`.
@@ -30,23 +27,36 @@
 # the next bootstrap (post-tools hook runs `mise prune`).
 "~/.config/mise/config.toml" = { source = "~/.dotfiles/templates/dot-config__mise__config.toml.tera", mode = "template" }
 
-# ---- bootstrap (replaces .chezmoiscripts/*) ---------------------------------
+# Static files: one symlink per file, so editing ~/.foo edits this repo.
+# `dot-foo` deploys as `.foo`; executables keep their git mode (+x).
+# Keep this a group: a `"~"` symlink-each entry under [dotfiles] reads the whole
+# home directory on every apply and appears to hang. Do not set
+# `[bootstrap] dotfile_groups` either: all declared groups apply without it, and
+# a list in another config file would replace this one instead of adding to it.
+[dotfile_groups.home]
+root = "~/.dotfiles/home"
+target = "~"
+mode = "symlink-each"
+dot_prefix = true
+exclude = [".DS_Store", "._*"] # macOS junk that can show up inside home/
+
+# ---- bootstrap -------------------------------------------------------------
 # Hooks run on every bootstrap, so each command must be safe to repeat.
 [bootstrap.hooks]
-post-tools   = "mise prune -y"                                   # was the tail of run_onchange_after_10
+post-tools = "mise prune -y"
 
 # After packages, so zsh exists. Nix must come after too: its installer creates
 # /etc/zsh/zshrc, which makes a later `apt install zsh` stop on a conffile prompt.
 [bootstrap.hooks.post-packages]
 run = [
-  "bash ~/.dotfiles/scripts/install-nix.sh",                     # was run_before_01-install-nix
-  "bash ~/.dotfiles/scripts/login-shell.sh",                     # was `sudo chsh` in run_once_00
+  "bash ~/.dotfiles/scripts/install-nix.sh",
+  "bash ~/.dotfiles/scripts/login-shell.sh",
 ]
 
 [bootstrap.hooks.post-dotfiles]
 run = [
-  "mkdir -p ~/.zsh/completions",                                 # was run_once_00
-  "mise run nix-profile",                                        # was run_onchange_after_05
+  "mkdir -p ~/.zsh/completions",
+  "mise run nix-profile",
 ]
 
 # macOS ships zsh, git and curl. On Linux they come from the distro.
@@ -57,8 +67,8 @@ git  = { os = "linux" }
 curl = { os = "linux" }
 
 # ---- tasks -------------------------------------------------------------------
-# Build the "dotfiles" Nix profile. Re-runs only when the flake or lock change
-# (the run_onchange behaviour): `mise run nix-profile --force` to rebuild anyway.
+# Build the "dotfiles" Nix profile. Re-runs only when the flake or lock change:
+# `mise run nix-profile --force` to rebuild anyway.
 [tasks.nix-profile]
 description = "Build the dotfiles Nix profile from nix/flake.nix"
 dir = "~/.dotfiles"
@@ -66,8 +76,7 @@ sources = ["nix/flake.nix", "nix/flake.lock"]
 outputs = { auto = true }
 run = "bash scripts/nix-profile.sh"
 
-# Was inside run_onchange_after_10 behind install.reactnative, marked "TODO REVIEW THIS".
-# Now opt-in: `mise run reactnative`.
+# Opt-in, never run by bootstrap: `mise run reactnative`.
 [tasks.reactnative]
 description = "Ruby gems needed for React Native (ffi, cocoapods)"
 run = "bash ~/.dotfiles/scripts/reactnative.sh"

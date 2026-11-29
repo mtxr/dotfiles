@@ -8,6 +8,7 @@ macOS and Linux.
 | Path | What |
 | --- | --- |
 | `dotfiles.toml` | Everything mise does: `[dotfiles]`, bootstrap hooks, tasks. Linked into `~/.config/mise/conf.d/` |
+| `history.toml` | Version history of the rendered files and the watcher service |
 | `home/` | Static files. Symlinked into `~` one by one; `dot-foo` becomes `.foo` |
 | `templates/` | Files that need values or per-OS logic ([Tera](https://mise.jdx.dev/templates.html)) |
 | `scripts/` | Helper scripts called by hooks and tasks |
@@ -43,6 +44,21 @@ Static files are symlinks, so editing `~/.zsh/functions.zsh` edits this repo.
 Rendered files (`.zshrc`, `.zshenv`, `.gitconfig`, `aliases.zsh`, `smart-editor`, the mise
 config) are copies: edit the `.tera` in `templates/` and apply.
 
+## History
+
+Rendered files are overwritten on apply, so `history.toml` tracks them and runs the
+`history-watch` service. Versions are saved before and after each apply, and when a file is
+edited in between. They stay on this machine.
+
+```bash
+mise dot history                  # saved versions
+mise dot undo                     # reverse the latest operation
+mise dot rollback ~/.zshrc        # previous version of one file
+mise bootstrap services status    # is the watcher running?
+```
+
+A new template needs an entry in both `dotfiles.toml` and `history.toml`.
+
 ## Package managers
 
 | Manager | Role |
@@ -58,7 +74,7 @@ Update pins: `nix flake update --flake nix`. Daily updates: `topgrade`.
 
 ## Machine-specific
 
-- Answers the old chezmoi prompts asked for: `~/.config/mise/config.local.toml` (`[vars]`).
+- Per-machine values (name, email, editor, `install_*`): `~/.config/mise/config.local.toml` (`[vars]`).
 - Linux extras such as `gcc` for ruby: a `[bootstrap.packages]` entry in that same file.
 - Local git settings: `~/.gitconfig.local` (included by `.gitconfig`, not tracked).
 - React Native gems are opt-in: `mise run reactnative`.

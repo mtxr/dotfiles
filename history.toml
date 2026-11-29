@@ -1,0 +1,22 @@
+# Local version history of the rendered files: `mise dot apply` overwrites them,
+# so keep what was there. Linked into ~/.config/mise/conf.d/.
+#   mise dot history              saved versions
+#   mise dot undo                 reverse the latest operation
+#   mise dot rollback <file>      previous version of one file
+#   mise bootstrap services status
+# History stays on this machine unless `mise dot origin set` is used.
+# Files from home/ are symlinks into this repository: git is their history.
+
+# Keep in sync with the template entries in dotfiles.toml.
+[dotfiles]
+"~/.gitconfig"               = { mode = "track" }
+"~/.zshenv"                  = { mode = "track" }
+"~/.zshrc"                   = { mode = "track" }
+"~/.zsh/aliases.zsh"         = { mode = "track" }
+"~/.local/bin/smart-editor"  = { mode = "track" }
+"~/.config/mise/config.toml" = { mode = "track" }
+
+# Background watcher (LaunchAgent on macOS, systemd user unit on Linux) that also
+# saves edits made between two applies.
+[bootstrap.services.mise-history]
+builtin = "history-watch"

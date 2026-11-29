@@ -13,6 +13,8 @@ fi
 
 mkdir -p "$conf/conf.d"
 ln -sfn "$repo/dotfiles.toml" "$conf/conf.d/00-dotfiles.toml"
+# Linked before the first apply, so history saves the files it is about to replace.
+ln -sfn "$repo/history.toml" "$conf/conf.d/01-history.toml"
 
 if [ -e "$conf/config.local.toml" ]; then
   echo "✅ Keeping existing $conf/config.local.toml"
