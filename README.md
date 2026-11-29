@@ -106,6 +106,21 @@ the flake, or a tool from the mise config, uninstalls it on the next `mise boots
 (`mise prune` runs after the tools step).
 Update pins: `nix flake update --flake nix`. Daily updates: `topgrade`.
 
+## Secret scanning
+
+`.gitconfig` runs [betterleaks](https://github.com/betterleaks/betterleaks) before every
+commit and push, **in every repository**, next to the repository's own hooks
+(`~/.local/bin/git-leak-guard`). It needs git 2.54 or newer (the Nix profile has it); older
+versions skip it silently. It finds secrets, not personal or company data, so still read the
+diff.
+
+```bash
+git config hook.leak-commit.enabled false   # off in one repository (and hook.leak-push)
+git commit --no-verify                      # skip once
+```
+
+For a false positive, add a `betterleaks:allow` comment on that line.
+
 ## Machine-specific
 
 - Per-machine values (name, email, editor, `install_*`): `~/.config/mise/config.local.toml` (`[vars]`).

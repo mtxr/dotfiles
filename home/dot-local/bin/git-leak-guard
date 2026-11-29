@@ -1,0 +1,43 @@
+#!/bin/sh
+# Secret scan for git's pre-commit and pre-push hooks, set for every repository in
+# ~/.gitconfig ([hook "leak-commit"], [hook "leak-push"]). Needs git 2.54+; older
+# versions ignore those entries. Repository hooks keep running too.
+#
+# Fails closed: without the scanner, nothing is committed or pushed.
+#   false positive      add a `betterleaks:allow` comment on that line
+#   skip once           git commit --no-verify / git push --no-verify
+#   off in one repo     git config hook.leak-commit.enabled false   (and leak-push)
+set -eu
+
+bin=$(command -v betterleaks || echo "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles/bin/betterleaks")
+if [ ! -x "$bin" ]; then
+  echo "git-leak-guard: betterleaks not found, run: mise run nix-profile" >&2
+  exit 1
+fi
+
+scan() {
+  "$bin" git --no-banner --redact --verbose --log-level=warn "$@" . </dev/null && return
+  echo "git-leak-guard: blocked, see above. Options in ~/.local/bin/git-leak-guard" >&2
+  exit 1
+}
+
+case ${1:-} in
+  pre-commit)
+    scan --pre-commit --staged
+    ;;
+  pre-push) # stdin: <local ref> <local sha> <remote ref> <remote sha>
+    while read -r _ local_sha _ remote_sha; do
+      case $local_sha in *[!0]*) ;; *) continue ;; esac # branch deletion
+      if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        range="$remote_sha..$local_sha"
+      else # new branch, or the remote commit is unknown here
+        range="$local_sha --not --remotes"
+      fi
+      scan --log-opts="--no-textconv $range"
+    done
+    ;;
+  *)
+    echo "usage: git-leak-guard pre-commit | pre-push <remote> <url>" >&2
+    exit 2
+    ;;
+esac

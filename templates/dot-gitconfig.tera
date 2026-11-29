@@ -181,6 +181,15 @@
 [help]
   autocorrect = 30
 
+# Secret scan on every repository, in addition to the repository's own hooks.
+[hook "leak-commit"]
+	event = pre-commit
+	command = ~/.local/bin/git-leak-guard pre-commit
+
+[hook "leak-push"]
+	event = pre-push
+	command = ~/.local/bin/git-leak-guard pre-push
+
 [include]
 	path = ~/.gitconfig.local
 	cond = true

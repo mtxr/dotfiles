@@ -30,6 +30,7 @@
               antidote
               atuin
               bat
+              betterleaks
               btop
               delta
               diffnav
