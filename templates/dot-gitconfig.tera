@@ -139,7 +139,6 @@
 	sslVerify = true
 
 [init]
-	templatedir = ~/.git-templates
 	defaultBranch = main
 
 [fetch]
