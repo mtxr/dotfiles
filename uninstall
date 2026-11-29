@@ -59,15 +59,39 @@ error() {
   exit 1
 }
 
+# Why the repository must stay on disk; prints nothing when it is safe to delete.
+keep_reason() {
+  if ! changes=$(git -C "$DOTFILES_DIR" status --porcelain 2>/dev/null); then
+    echo "git cannot check it"
+  elif [ -n "$changes" ]; then
+    echo "it has uncommitted changes"
+  elif [ -n "$(git -C "$DOTFILES_DIR" stash list)" ]; then
+    echo "it has stashes"
+  elif [ -n "$(git -C "$DOTFILES_DIR" log --oneline HEAD --branches --not --remotes)" ]; then
+    echo "it has commits that were not pushed"
+  fi
+}
+
 # Main script
 main() {
   printf "%sWARNING: This will remove all dotfiles managed by mise%s\n" "$RED" "$NC"
 
+  # Checked before anything is removed: the global gitignore is one of the dotfiles.
+  reason=""
+  if [ -d "$DOTFILES_DIR" ]; then
+    reason=$(keep_reason)
+  fi
+
   if [ "$DRY_RUN" -eq 1 ]; then
     warn "DRY RUN MODE - No changes will be made"
     echo "Would remove the following:"
-    echo "- $DOTFILES_DIR/"
+    echo "- The history watcher service"
     echo "- All dotfiles deployed by mise (mise dot unapply)"
+    if [ -n "$reason" ]; then
+      echo "Would keep $DOTFILES_DIR/ because $reason."
+    else
+      echo "- $DOTFILES_DIR/"
+    fi
     exit 0
   fi
 
@@ -82,18 +106,20 @@ main() {
       ;;
   esac
 
+  [ -d "$DOTFILES_DIR" ] || error "$DOTFILES_DIR not found, nothing to uninstall"
+  # The links point into the repository, so never delete it without unapplying first.
+  command -v mise >/dev/null 2>&1 || error "mise not found, nothing was removed"
+
   # Remove what `mise dot apply` deployed (links and rendered files)
-  if command -v mise >/dev/null 2>&1 && [ -d "$DOTFILES_DIR" ]; then
-    warn "Removing the history watcher service..."
-    mise bootstrap services remove mise-history || warn "Could not remove the mise-history service"
+  warn "Removing the history watcher service..."
+  mise bootstrap services remove mise-history || warn "Could not remove the mise-history service"
 
-    warn "Removing dotfiles deployed by mise..."
-    mise dot unapply -y || warn "mise dot unapply failed, remove the files by hand"
+  warn "Removing dotfiles deployed by mise..."
+  mise dot unapply -y || error "mise dot unapply failed, kept $DOTFILES_DIR"
+
+  if [ -n "$reason" ]; then
+    warn "Keeping $DOTFILES_DIR because $reason. Delete it yourself when you are done with it."
   else
-    warn "mise or $DOTFILES_DIR not found, nothing to unapply"
-  fi
-
-  if [ -d "$DOTFILES_DIR" ]; then
     warn "Removing $DOTFILES_DIR"
     rm -rf "$DOTFILES_DIR"
   fi

@@ -191,7 +191,9 @@
 	textconv = exiftool
 
 [diff "json_pretty"]
-    textconv = "qj --sort-keys ."
+    # Falls back to the raw file when it is not plain JSON (comments, conflict
+    # markers) or qj is missing; a failing textconv aborts `git diff` and `git log -p`.
+    textconv = "f() { out=$(qj --sort-keys . \"$1\" 2>/dev/null) && printf '%s\\n' \"$out\" || cat \"$1\"; }; f"
 
 [diff "zip"]
     textconv = unzip -l

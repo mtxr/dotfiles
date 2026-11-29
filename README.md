@@ -15,10 +15,15 @@ macOS and Linux.
 | `nix/` | Flake for the `dotfiles` Nix profile (CLIs, plus `mise` and `antidote`) |
 | `install.sh` | First-time setup: links `dotfiles.toml`, creates the per-machine config |
 | `config.local.toml.example` | Template for `~/.config/mise/config.local.toml` (per-machine answers) |
+| `.chezmoiversion` | Makes older chezmoi setups of this repo stop with an error instead of copying these files into `~` |
 
 ## Install
 
+On a machine that already has dotfiles, read [Existing files](#existing-files) before
+`mise bootstrap`.
+
 ```bash
+sudo apt-get update && sudo apt-get install -y git curl  # Linux, if missing (use your package manager)
 curl https://mise.run | sh && export PATH="$HOME/.local/bin:$PATH"
 git clone https://github.com/mtxr/dotfiles ~/.dotfiles   # this path is required
 ~/.dotfiles/install.sh
@@ -30,6 +35,35 @@ mise bootstrap
 login shell and installs the mise tools. Preview first with `mise bootstrap --dry-run`.
 After `install.sh`, every `mise` command below works from any directory.
 Open a new terminal afterwards.
+
+### Existing files
+
+- Files from `home/` become symlinks. mise stops with an error where a regular file is in
+  the way, until you pass `--force-dotfiles`.
+- Rendered files (`.zshrc`, `.zshenv`, `.gitconfig`, `.zsh/aliases.zsh`,
+  `.local/bin/smart-editor`, `.config/mise/config.toml`) **are overwritten**: mise asks in a
+  terminal, but not with `-y` or without one. Tools listed only in your old mise config are
+  then uninstalled by `mise prune`.
+
+So after `install.sh`, back up and compare first:
+
+```bash
+# back up every file that would be replaced
+(cd ~ && { (cd ~/.dotfiles/home && find . -type f | sed 's|^\./dot-|.|')
+  printf '%s\n' .gitconfig .zshenv .zshrc .zsh/aliases.zsh .local/bin/smart-editor .config/mise/config.toml
+} | while read -r f; do [ -e "$f" ] && echo "$f"; done | tar czf ~/dotfiles-backup.tgz -T -)
+
+# compare: files that will be linked, then rendered files
+(cd ~/.dotfiles/home && find . -type f | sed 's|^\./||' | while read -r f; do
+  t="$HOME/$(echo "$f" | sed 's|^dot-|.|')"
+  [ -e "$t" ] && ! cmp -s "$t" "$f" && diff -u "$t" "$f"
+done)
+mise dot diff
+
+mise bootstrap --force-dotfiles
+```
+
+To go back: `mise dot unapply`, then `cd ~ && tar xzf ~/dotfiles-backup.tgz`.
 
 ## Day to day
 
@@ -82,10 +116,18 @@ Update pins: `nix flake update --flake nix`. Daily updates: `topgrade`.
 ## Uninstall
 
 ```bash
-sh -c "$(curl -fsLS https://raw.githubusercontent.com/mtxr/dotfiles/main/uninstall)"
+~/.dotfiles/uninstall --dry-run   # preview
+~/.dotfiles/uninstall
 ```
 
-Add `--dry-run` to preview.
+It removes the watcher service and the deployed files, then deletes `~/.dotfiles` unless it
+has uncommitted changes, stashes or unpushed commits. Without a clone at hand:
+
+```bash
+sh -c "$(curl -fsLS https://raw.githubusercontent.com/mtxr/dotfiles/main/uninstall)" uninstall --dry-run
+```
+
+(`uninstall` fills `$0`; without it the shell swallows `--dry-run`.)
 
 ## License
 
