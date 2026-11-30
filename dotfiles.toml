@@ -56,6 +56,7 @@ run = [
 [bootstrap.hooks.post-dotfiles]
 run = [
   "mkdir -p ~/.zsh/completions",
+  "mise completion zsh > ~/.zsh/completions/_mise",
   "mise run nix-profile",
 ]
 

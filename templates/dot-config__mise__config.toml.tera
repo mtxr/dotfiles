@@ -8,6 +8,8 @@
 # so mise downloads release binaries instead of building with cargo.
 disable_backends = ["asdf", "vfox", "aqua"]
 experimental = true
+# mise updates itself (checked weekly, before commands in interactive shells).
+self_update.auto = true
 {%- set_global idiomatic = ["python"] %}
 {%- if vars.install_node %}{% set_global idiomatic = [...idiomatic, "node", "yarn"] %}{% endif %}
 {%- if vars.install_rust %}{% set_global idiomatic = [...idiomatic, "rust"] %}{% endif %}

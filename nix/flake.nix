@@ -43,7 +43,6 @@
               git
               git-lfs
               mergiraf
-              mise
               nix-direnv
               nmap
               pv

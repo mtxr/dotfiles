@@ -12,8 +12,9 @@ if [ -d /usr/local/cuda ]; then
 fi
 {%- endif %}
 
-# Nix profiles built by the dotfiles repos (dotfiles, private, ...); mise (activated below)
-# still wins over them. The dotfiles profile also provides mise itself and antidote.
+# Nix profiles built by the dotfiles repos (dotfiles, private, ...); mise's tools
+# (activated below) still win over them. The dotfiles profile also provides antidote.
+# mise itself is the official binary in ~/.local/bin.
 # The glob skips the generation links (<name>-<n>-link).
 for _nix_profile in ${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/*~*-<->-link(N); do
   [ -d "$_nix_profile/bin" ] && path=("$_nix_profile/bin" $path)

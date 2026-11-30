@@ -12,7 +12,7 @@ macOS and Linux.
 | `home/` | Static files. Symlinked into `~` one by one; `dot-foo` becomes `.foo` |
 | `templates/` | Files that need values or per-OS logic ([Tera](https://mise.jdx.dev/templates.html)) |
 | `scripts/` | Helper scripts called by hooks and tasks |
-| `nix/` | Flake for the `dotfiles` Nix profile (CLIs, plus `mise` and `antidote`) |
+| `nix/` | Flake for the `dotfiles` Nix profile (CLIs and `antidote`) |
 | `install.sh` | First-time setup: links `dotfiles.toml`, creates the per-machine config |
 | `config.local.toml.example` | Template for `~/.config/mise/config.local.toml` (per-machine answers) |
 | `.chezmoiversion` | Makes older chezmoi setups of this repo stop with an error instead of copying these files into `~` |
@@ -98,7 +98,8 @@ A new template needs an entry in both `dotfiles.toml` and `history.toml`.
 | Manager | Role |
 | --- | --- |
 | OS packages (Linux) | `zsh`, `git`, `curl` (`[bootstrap.packages]`) |
-| Nix (`nix/flake.nix`) | `mise`, `antidote` + CLIs (`bat`, `rg`, `gh`, `starship`, …) |
+| [mise.run](https://mise.run) installer | `mise` itself, in `~/.local/bin`; updates itself (`self_update.auto`) |
+| Nix (`nix/flake.nix`) | `antidote` + CLIs (`bat`, `rg`, `gh`, `starship`, …) |
 | mise | runtimes (python, uv, node, rust, …) + `qj` |
 
 Nix is installed by `scripts/install-nix.sh` (Determinate installer). Removing a package from
