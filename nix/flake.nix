@@ -51,6 +51,7 @@
               skim
               starship
               topgrade
+              zstd
             ]
             # dircolors for ~/.zshrc (uutils-prefixed, so macOS's own tools stay).
             ++ lib.optionals stdenv.hostPlatform.isDarwin [ uutils-coreutils ];
