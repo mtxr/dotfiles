@@ -68,6 +68,7 @@ typeset -U path
 autoload -Uz compinit bashcompinit
 compinit -i -C
 bashcompinit -C
+(( $+commands[kevin] )) && eval "$(kevin --completion zsh)"
 
 # Aliases
 . $HOME/.zsh/aliases.zsh

@@ -21,6 +21,8 @@ python = "latest"
 "github:astral-sh/uv" = "latest"
 # jq replacement used by ~/.local/bin/jq and gitconfig; not in nixpkgs.
 "github:6/qj" = "latest"
+# Markdown task runner (mtxr/kevin); ~/.zshrc loads its completions.
+"github:mtxr/kevin" = "latest"
 {%- if vars.install_node %}
 node = "latest"
 bun = "latest"
